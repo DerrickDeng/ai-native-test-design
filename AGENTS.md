@@ -16,6 +16,7 @@ This repository is a repo-native quality-engineering workflow. It turns requirem
 | User intent | Skill | Output |
 |---|---|---|
 | Design complete tests for one Story or AC | `functional-test-design` | Story-level functional/UAT `.feature`, questions, validation summary |
+| Review a Story's requirements or its functional tests | `functional-test-design-review` | Findings for the caller with source evidence and any open questions |
 | Decide where scenarios should be automated | `automation-coverage-analysis` | Layer recommendation and evidence matrix; source feature unchanged |
 | Build a release regression suite from existing functional tests | `regression-suite-design` | Full mapping, compact regression suite, PO-readable Jira description |
 | Fetch, lint, export, upload, or synchronize | `testcase-agent-cli` | Deterministic CLI execution and change report |
@@ -47,6 +48,7 @@ requirements/
     <ISSUE_ID>-<DATE>-formatted.md lossless transcription used for design
     note.md                        requirement questions
     coverage.md                    coverage trace: atoms, dispositions, assertion evidence
+    review.md                      independent design review as returned to the author
 testcases/<ISSUE_ID>.feature       Story-level functional scenarios
 jira-user-story/<ISSUE_ID>.txt     generated Jira-field representation
 test/                              deterministic tests
@@ -110,11 +112,13 @@ Normal Story workflow:
 2. lossless transcription
 3. `functional-test-design` (writes `coverage.md`, reads related Stories)
 4. `lint` (checks the feature, `coverage.md`, and overlap with other Stories)
-5. independent review of the design in a fresh context
+5. Run `functional-test-design-review` in a fresh context. The author saves the returned review in `review.md`, verifies each finding, and updates the affected questions, trace, and scenarios. Run lint again after edits.
 6. `export`
 7. optional explicit remote synchronization
 
 Automation analysis and release regression design are separate workflows invoked only when requested.
+
+For a requirements review before a feature exists, invoke `functional-test-design-review` with the Story. The reviewer returns findings to the caller.
 
 ## 9. Completion Gates
 

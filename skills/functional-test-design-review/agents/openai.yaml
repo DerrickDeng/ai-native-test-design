@@ -1,0 +1,4 @@
+interface:
+  display_name: "Functional Test Design Review"
+  short_description: "Review Story rules and functional test designs"
+  default_prompt: "Use $functional-test-design-review to check this Story for requirement gaps and review its functional scenarios against the source."

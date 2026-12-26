@@ -8,6 +8,8 @@
  * `prepare` builds <dest>/repo: the CLI, AGENTS.md, the fixture's requirements and
  * testcases, and the skill under test at <dest>/repo/skill-under-test. Pass the
  * current skill or a snapshot of an older version as --skill to compare them.
+ * Keep the matching author and reviewer folders together when one references the
+ * other. To evaluate the reviewer alone, pass its directory as --skill.
  * --base names a directory holding bin/, src/, package.json and AGENTS.md to use
  * instead of the current ones, so an older version runs with its own CLI and rules.
  *
@@ -49,6 +51,19 @@ function prepare({ fixture, skill, dest, base }) {
   const repo = path.resolve(dest, 'repo');
   if (fs.existsSync(repo)) throw new Error(`Run directory already exists: ${repo}`);
 
+  const skillRoot = path.resolve(skill);
+  const instructions = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8');
+  const authorName = 'functional-test-design';
+  const reviewerName = `${authorName}-review`;
+  const skillName = instructions.match(/^name:\s*([\w-]+)\s*$/m)?.[1];
+  let companionName;
+  if (skillName === authorName && instructions.includes(reviewerName)) companionName = reviewerName;
+  if (skillName === reviewerName && instructions.includes(`${authorName}/SKILL.md`)) companionName = authorName;
+  const companionRoot = companionName && path.resolve(skillRoot, '..', companionName);
+  if (companionRoot && !fs.existsSync(path.join(companionRoot, 'SKILL.md'))) {
+    throw new Error(`${skillName} references ${companionName}. Supply its matching version at ${companionRoot}.`);
+  }
+
   const baseRoot = base ? path.resolve(base) : repositoryRoot;
   ['bin', 'src', 'package.json', 'AGENTS.md'].forEach(entry => {
     copy(path.join(baseRoot, entry), path.join(repo, entry));
@@ -67,7 +82,12 @@ function prepare({ fixture, skill, dest, base }) {
     }
   }
 
-  copy(path.resolve(skill), path.join(repo, 'skill-under-test'), candidate => path.basename(candidate) !== 'evals');
+  const excludeEvals = candidate => path.basename(candidate) !== 'evals';
+  copy(skillRoot, path.join(repo, 'skill-under-test'), excludeEvals);
+  if (companionRoot) {
+    copy(skillRoot, path.join(repo, 'skills', skillName), excludeEvals);
+    copy(companionRoot, path.join(repo, 'skills', companionName), excludeEvals);
+  }
   fs.mkdirSync(path.resolve(dest, 'outputs'), { recursive: true });
   console.log(repo);
 }

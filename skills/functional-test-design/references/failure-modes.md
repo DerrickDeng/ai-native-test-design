@@ -25,6 +25,6 @@ Use this reference during complex review or when coverage appears complete mecha
 | Padding | Scenarios exist to raise the count and no atom needs them | Remove them. Every `Then` must trace to a quote. |
 | Stale text after an edit | `note.md` or `coverage.md` says a behavior is covered, but the scenario was removed, merged, or renumbered | After every change to the feature, reread the text that describes it. Fix or delete the claim. |
 | Review started, not awaited | The report says a fresh-context review is under way, or omits its result | Wait for the reviewer. Report "not run" until it returns. |
-| Self-confirmed review | The author checked the design in the same context and found nothing | Run the independent review with no access to the atom list. |
+| Self-confirmed review | The author checked the design in the same context and found nothing | Use a fresh reviewer. Record source and feature findings before opening the author's trace. |
 
 Do not add a new failure mode for a one-off wording preference. Promote a rule to `SKILL.md` only when it must change every design run.
