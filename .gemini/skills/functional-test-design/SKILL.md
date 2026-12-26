@@ -11,6 +11,8 @@ Turn one Story's verified requirement evidence into complete, executable functio
 
 Completeness comes from a checkable trace: every claim in the requirement gets a disposition, and every assertion points back to a quote. Scenario count is not a measure.
 
+For a review-only request, use `functional-test-design-review`. It can review the requirements before drafting or audit an existing feature.
+
 ## Input & Evidence Contract
 
 - Required input is one identifiable Story with a reviewed, lossless formatted requirement snapshot. Keep the dated raw snapshot as immutable audit evidence.
@@ -41,7 +43,7 @@ Completeness comes from a checkable trace: every claim in the requirement gets a
 7. **Write or update `testcases/<ISSUE_ID>.feature`,** keeping the complete entry state and navigation a manual tester needs. Number scenarios from `01`.
 8. **Fill the Assertions table.** One row per `Then`, pointing to an atom, typed `Stated` or `Derived`, with the arithmetic or logic as `Basis` when derived. Remove any `Then` you cannot trace.
 9. **Run lint:** `node bin/jira-sync lint <ISSUE_ID>`. Fix every error. Treat warnings as questions to answer. When you remove, merge, or renumber a scenario, also fix any text in `note.md` and `coverage.md` that describes it. Lint catches numbered mentions only.
-10. **Run the [independent review](references/independent-review.md)** in a fresh context that does not see the atom list, and wait for its result before you report. A review that has not returned counts as not run. Save what it returned in `requirements/<ISSUE_ID>/review.md`. Verify each finding against its quoted source, fix the accepted ones, and record why any were rejected. Run lint again after changes.
+10. **Run `functional-test-design-review` in a fresh context.** Follow the [review handoff](references/independent-review.md). Wait for its findings and save them in `requirements/<ISSUE_ID>/review.md`. Verify each finding. Record confirmed requirement questions in `note.md`, then update the affected trace and cases. Explain any rejected finding. Run lint after edits and recheck changed behavior before calling it reviewed.
 11. **Export or synchronize only when separately requested.** Use `testcase-agent-cli` for deterministic mechanics. Remote Jira or test-management writes require explicit user intent.
 
 ## Output Contract & Quality Gates
@@ -52,9 +54,9 @@ Report:
 - atom counts by disposition, and which explicit behaviors or AC branches they cover;
 - how many assertions are `Derived`, with the basis of each;
 - each related Story and how it was handled;
-- unresolved questions and whether they block any scenario;
+- unresolved questions and the branches they affect. If there are none, report which sources were checked and any checks still incomplete;
 - mechanical validation performed, with lint errors and warnings and how each warning was answered;
-- independent review status: run and returned, or not run (including one started but not returned), and each finding accepted or rejected with the reason;
+- independent review status: run and returned, or not run (including one started but not returned). State whether the reviewer checked the submitted coverage trace after reviewing the sources and feature. Give the decision and reason for each finding;
 - whether any remote system was changed.
 
 Before completion, verify:

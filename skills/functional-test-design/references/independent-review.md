@@ -1,81 +1,22 @@
-# Independent Review
+# Hand off the independent review
 
-The author of a design shares its blind spots. A check run in the same context tends to confirm the design. The review below runs in a fresh context that does not see the author's inventory.
+After the feature passes lint, start a fresh agent or session with the `functional-test-design-review` skill and the matching `functional-test-design` rules. Pass the project root, target Story ID, dated snapshot, feature path and how to access the project's requirement sources. Include the Story's `note.md` when present and relevant local evidence such as referenced screenshots. Let the reviewer find related Stories itself. Withhold draft reasoning and any earlier review. Supply the path to `coverage.md` without including its contents in the starting context.
 
-## When to run
+For example, give the reviewer this task:
 
-Run it for every new or changed Story feature, after lint passes.
+> Use functional-test-design-review to review this Story. Check the sources and feature against the design rules. Record those findings before opening coverage.md. Then check the actual trace and return both sets of findings. Leave the Story files for me to update.
 
-If a fresh context is not available, do not skip silently. Report "independent review not run" and say why.
+If the tool supplies file contents directly, hold back the trace until the reviewer returns its independent findings. Then give the same reviewer the trace for the comparison. Retain both responses in order in `review.md`. Report a missing or unreviewed trace explicitly.
 
-Wait for the reviewer to finish. If your tool starts it in the background, wait for the completion notice or read its output before you write the report. A reviewer that has not returned is "not run". Do not report a design as reviewed, or as final, on the strength of a reviewer you started but did not hear back from.
+If skill discovery is unavailable, point the reviewer to `skills/functional-test-design-review/SKILL.md` in the supplied repository. Wait for the returned review. If a separate context or the skill is unavailable, or no result returns, report "independent review not run" and the reason. Same-session self-review does not satisfy this step.
 
-## What the reviewer receives
+## Act on the result
 
-Give the reviewer only:
+Save the reviewer's returned text unchanged in `requirements/<ISSUE_ID>/review.md`. Verify each finding against the cited source and record the decision in the design report.
 
-- the latest formatted requirement of the Story;
-- `requirements/<ISSUE_ID>/note.md`;
-- the latest formatted snapshot and `note.md` of each related Story;
-- the `.feature` file;
-- the feature files of related Stories, for overlap checks.
+- **Confirmed requirement issue.** Merge the question into `note.md`. Reuse its question ID if it already exists. For a new question, use the next free ID. Give the source quote and location, both sides of a conflict, the decision needed and the branch it affects. Preserve existing answers and other questions. Link affected atoms to the question in `coverage.md`. Keep the part of the case whose expected result is supported. Remove or defer the part that depends on the answer.
+- **Confirmed design defect.** Correct the feature and trace. For a duplicate, retain any distinct outcome or boundary and update affected references after renumbering.
+- **Rejected finding.** Give the source and reason. If an input could not be checked, record what remains unverified.
+- **No open requirement issue.** Report the checked sources and the zero result. Leave existing question history intact.
 
-Do not give it `coverage.md`, the atom list, or your reasoning. The reviewer must build its own view.
-
-The reviewer reads and reports. It does not edit files.
-
-## Reviewer prompt
-
-Adapt this text to the tool in use:
-
-```text
-You are reviewing a functional test design. You did not write it.
-Read the requirement, notes, related Stories, and the .feature file listed below.
-Do not assume the feature is complete.
-
-Do these steps in order.
-
-1. From the requirement text alone, list every independently checkable claim.
-   Split a sentence when one part could be violated while another holds.
-   Pay attention to negations, formulas, "same as" clauses, empty states,
-   selection rules (latest, previous, default), thresholds, displayed formats,
-   and ordering.
-2. For each claim, find the scenario and `Then` that proves it.
-   Report claims with no proof as Missing.
-   A claim that a related Story owns is not Missing here. Do not ask for
-   scenarios that test another Story's rule or list its reasons or boundaries.
-3. For each `Then`, find the requirement text that supports its expected result.
-   Report results with no support as Unsupported.
-   Report results that need a choice the text does not make as Guessed.
-4. Report pairs of scenarios where failure of one would never be
-   distinguished from failure of the other as Duplicate.
-5. For each related Story, check whether the feature retests that Story's rule,
-   uses a state that Story does not create, or conflicts with it.
-   Report these as CrossStory.
-6. Report a `Then` that is weaker than the requirement text as Weak,
-   for example it checks that a value is shown when the text gives the value.
-
-For every finding give: the class, the scenario number if any,
-an exact quote from the source, and one sentence on why it matters.
-Do not report generic risks the text never mentions.
-If a class has no findings, say so.
-```
-
-## How the author handles findings
-
-Save the reviewer's returned text unchanged in `requirements/<ISSUE_ID>/review.md`. Later readers can then check what the reviewer said and what you did with it. Overwrite the file when you run the review again.
-
-Treat each finding as a claim to verify, not as a fact.
-
-1. Open the quoted source. Confirm the quote exists and reads as the reviewer says.
-2. If it holds, fix the feature and the coverage trace. Run lint again.
-3. If it does not hold, do not change the design. Write one line saying why.
-4. If the text is truly unclear, record a question in `note.md` and mark the atom `Question`.
-
-Never delete a finding without a stated reason. Report every accepted and rejected finding in the final report.
-
-A reviewer can also be wrong or can invent requirements. A finding with no valid quote is rejected.
-
-## Limits
-
-This review finds what a second reader can find from the text. It does not prove product behavior. Do not describe reviewed scenarios as executed.
+Run lint again after edits. If a fix changes the meaning of a case, have the independent reviewer recheck the changed cases against their sources before reporting them as reviewed. Identify any changes still awaiting that check.

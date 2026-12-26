@@ -4,8 +4,8 @@ Agent skills that turn a Jira Story into traceable BDD test cases. The agent
 splits the AC into checkable claims, and each `Then` traces back to one claim.
 It records requirement gaps as questions and does not guess. Two separate
 skills use the cases to recommend test layers and to build release regression
-suites. Jira writes run only when the user asks. In the evaluation, the agent
-passed 96% of the checks with the skill and 85% without it. The skills run in
+suites. Jira writes run only when the user asks. An independent reviewer
+checks requirements and test cases against the sources. The skills run in
 Claude Code, Codex, and Gemini CLI.
 
 ![AI-Native Test Design overview](docs/assets/overview.svg)
@@ -15,6 +15,7 @@ Claude Code, Codex, and Gemini CLI.
 | Part                                                                 | Input                                                | Output                                                            |
 | -------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
 | [functional-test-design](skills/functional-test-design/)             | Story, AC, notes, and screenshots                    | BDD `.feature` cases, requirement questions, and an AC trace      |
+| [functional-test-design-review](skills/functional-test-design-review/) | Story, related sources, and cases when available | Findings on requirement gaps, conflicts, test coverage, and duplicate cases |
 | [automation-coverage-analysis](skills/automation-coverage-analysis/) | Functional cases and the implementation architecture | A recommended test layer for each case                            |
 | [regression-suite-design](skills/regression-suite-design/)           | The functional cases of a module                     | User journeys for release regression, plus high-risk scenarios    |
 | [jira cli](skills/testcase-agent-cli/)                               | A Story ID and the cases                             | A dated requirement snapshot, Jira text, and an upload on request |
@@ -47,8 +48,9 @@ The normal Story workflow has these steps:
    not guess.
 5. The agent writes the `.feature` file. Each `Then` traces to a claim.
 6. Lint checks the feature, the trace, and the overlap with other Stories.
-7. A reviewer agent in a new context checks the cases against the source text.
-   Its result goes to `review.md`.
+7. A fresh agent runs `functional-test-design-review` against the Story and
+   its related sources. The author saves the returned review in `review.md`,
+   checks each finding, and updates the affected questions, trace, and cases.
 8. The CLI exports the Jira text. Upload to Jira and Zephyr runs only when the
    user asks.
 
@@ -76,6 +78,13 @@ The reviewed BDD cases are the input for
    ```
 
 4. Review the cases. Answer the requirement questions.
+
+You can review requirements before writing cases.
+
+```text
+Use functional-test-design-review to review the requirements for <Story ID>.
+Check related Stories and return any gaps or conflicts with their sources.
+```
 
 For test layer recommendations, give the agent the functional cases and the
 implementation architecture. For release regression, give it the functional
@@ -108,9 +117,10 @@ example build.
 
 ## Evaluation
 
-On 2026-10-09, each task ran 3 times with the skill and 3 times without it. The
-percentage is the share of checks that passed. The sample is small, so it is
-not a task success rate.
+The 2026-10-09 evaluation covered the design skill before the separate
+review skill was added. Each task ran three times with the design skill
+and three times without it. The percentages show the share of individual
+checks that passed.
 
 | Skill                  | Without the skill | With the skill      | Sample           |
 | ---------------------- | ----------------- | ------------------- | ---------------- |

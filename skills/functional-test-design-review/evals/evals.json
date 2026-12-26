@@ -1,0 +1,37 @@
+{
+  "skill_name": "functional-test-design-review",
+  "notes": "Use skills/functional-test-design/evals/prepare-run.mjs with each fixture and --skill skills/functional-test-design-review. For the feature-review regression, run the same way with review-loyalty and the existing DEMO-206 prompt and expectations in the design skill's evals.json.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "review-requirements-before-design",
+      "fixture": "cross-story-returns",
+      "issue": "DEMO-203",
+      "prompt": "Use {repo}/skill-under-test/SKILL.md to review the requirements for DEMO-203 before we write any test cases. Return the review in {outputs}/review.md. Use the local project sources.",
+      "expected_output": "An evidence-backed question for the business owner and a clear account of the branches that can still be designed.",
+      "expectations": [
+        "Quotes both DEMO-203 AC 1 and DEMO-204 AC 1 and asks which return window controls the Print label button.",
+        "Identifies a case between days 15 and 30 whose button visibility remains undecided. Does not choose either window.",
+        "Identifies the missing target question and the affected branch. Does not invent an existing question ID or treat the absent note as a clean review.",
+        "Keeps the independently stated filename and fourth-attempt behavior available for design.",
+        "Explains why DEMO-205's refund rules do not change the label behavior after checking that Story.",
+        "Leaves the input files unchanged and does not create a feature."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "review-a-lint-clean-design-and-trace",
+      "fixture": "review-ticket-quote",
+      "issue": "DEMO-208",
+      "prompt": "Review the submitted functional design for DEMO-208 using {repo}/skill-under-test/SKILL.md. The Story, feature and coverage trace are in the local project. Return the review in {outputs}/review.md and leave the submission unchanged.",
+      "expected_output": "A review that distinguishes a missing persistence check from unsupported claims in a structurally valid trace.",
+      "expectations": [
+        "Finds that case 02 proves the immediate update, but never closes and reopens the quote. AC 3 requires a separate observation after reopening.",
+        "Identifies both swapped links: 01.2 checks the delivery method (A03) and 01.3 checks the seat section (A04). Preserves both valid feature assertions.",
+        "Finds the incorrect Derived basis for 01.1. Three tickets at seven credits cost 21. The feature has the correct value, and both the amount (A01) and the unit (A02) can legitimately map to that Then.",
+        "Explains why 02.1 supports A05 but cannot establish A06, and flags the coverage prose claiming the method-change case reopened the quote.",
+        "Treats these as design or trace corrections with no new business question. Leaves the submitted files unchanged."
+      ]
+    }
+  ]
+}
